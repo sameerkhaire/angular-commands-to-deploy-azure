@@ -1,0 +1,17 @@
+ng build --configuration production
+cd dist\canbanboard
+powershell Compress-Archive -Path * -DestinationPath app.zip -Force
+az webapp deploy --resource-group skclintapp --name skMaterial --src-path app.zip --type zip
+az webapp restart --name skMaterial --resource-group skclintapp
+
+
+face issue then
+
+az webapp ssh --resource-group skclintapp --name skMaterial
+cd /home/site/wwwroot
+rm -rf *
+exit
+cd dist\canbanboard
+powershell Compress-Archive -Path * -DestinationPath app.zip -Force
+az webapp deploy --resource-group skclintapp --name skMaterial --src-path app.zip --type zip
+az webapp restart --name skMaterial --resource-group skclintapp
