@@ -1,0 +1,53 @@
+trigger:
+- master
+
+pool:
+   name: 'Default'
+
+variables:
+  azureSubscription: 'skapp'   # Service connection name
+  appName: 'skwebappui'             # Azure Web App name
+  buildConfiguration: 'production'
+
+steps:
+
+# Install Node.js
+- task: NodeTool@0
+  inputs:
+    versionSpec: '18.x'
+  displayName: 'Install Node.js'
+
+# Install dependencies
+- script: |
+    npm install
+  displayName: 'Install npm packages'
+
+# Build Angular App
+- script: |
+    npm run build -- --configuration production
+  displayName: 'Build Angular App'
+
+# Archive build output
+- task: ArchiveFiles@2
+  displayName: 'Archive dist folder'
+  inputs:
+    rootFolderOrFile: '$(System.DefaultWorkingDirectory)/dist/canbanboard'
+    includeRootFolder: false
+    archiveType: 'zip'
+    archiveFile: '$(Build.ArtifactStagingDirectory)/app.zip'
+    replaceExistingArchive: true
+
+# Publish artifact
+- task: PublishBuildArtifacts@1
+  displayName: 'Publish Artifact'
+  inputs:
+    PathtoPublish: '$(Build.ArtifactStagingDirectory)/app.zip'
+    ArtifactName: 'drop'
+
+# Deploy to Azure Web App
+- task: AzureWebApp@1
+  displayName: 'Deploy to Azure Web App'
+  inputs:
+    azureSubscription: '$(azureSubscription)'
+    appName: '$(appName)'
+    package: '$(Build.ArtifactStagingDirectory)/app.zip'
